@@ -1,0 +1,877 @@
+{
+  "format_version": 1,
+  "production_ready": false,
+  "mysql_integration_tested": true,
+  "mysql_evidence_scope": "Portable MariaDB 11.4.14 Windows loopback, synthetic catalog/tags/media/imports/templates/users/marketing/branches/publisher/contacts/analytics and application adapters; NOT purchased cPanel or independent MySQL server parity",
+  "coverage_limitations": [
+    "Optional branch-inventory import remains incomplete; HQ stock, reviewed category suggestions and missing_images/latest_import filters are implemented.",
+    "Video upload/transcoding/resumable upload and operations-backup API are not ported. Publisher fails closed on a linked video rather than dropping it.",
+    "No public PHP front controller or hosting installation. Local API dispatch and strict HTTPS/Host/SAPI input boundaries are tested, not Apache/PHP-FPM or host TLS.",
+    "Migration runner passes fresh install, idempotency, checksum, lock and ambiguous-DDL tests; backup-gated hosting upgrade/restore and account/data transfer are pending.",
+    "API operation counts do not imply a project completion percentage or full feature parity."
+  ],
+  "source_files": [
+    {
+      "path": "backend/app/api/router.py",
+      "sha256": "210ef1b00ae4e1e07913f53f00eb6cd1b33a59dee43a1b225321bace6299cdbd"
+    },
+    {
+      "path": "backend/app/api/routes/branch_directory.py",
+      "sha256": "3b052d428bff36222d25f95a66f7ea667ee8535d0f3812e9c83ede1d2fca2e79"
+    },
+    {
+      "path": "backend/app/api/routes/analytics.py",
+      "sha256": "43c4a2cfdfc718a3977c9daa53aac5e52f4e996c14c2a8e57ed3d6f535fef876"
+    },
+    {
+      "path": "backend/app/api/routes/contact_requests.py",
+      "sha256": "4297c934545910667895213b24d6047f5cbf37337ca582a5e9d16969a0425065"
+    },
+    {
+      "path": "backend/app/api/routes/credit_partners.py",
+      "sha256": "19313d801430bb4aea1c754fafee8e3dbf8341975fc20f893b9b7145494cd8ef"
+    },
+    {
+      "path": "backend/app/api/routes/health.py",
+      "sha256": "b1ff60420c7ba6a5e2436156e7b8a052e22359beada93ecf6e48190d1a7bc5ac"
+    },
+    {
+      "path": "backend/app/api/routes/auth.py",
+      "sha256": "c2b042801cb618607f3ef8ececcf0f3bbd2bd045f0fe0ca88400e3ba514de092"
+    },
+    {
+      "path": "backend/app/api/routes/imports.py",
+      "sha256": "158b05e0470033686ec1a74cdbaa0c9a0ddad9223723a513b5c72eb381456fd5"
+    },
+    {
+      "path": "backend/app/api/routes/users.py",
+      "sha256": "2964b8ec87cc7de7cbc00b585b973377b11947a97c1667e9d10fdc9b8a6c6d53"
+    },
+    {
+      "path": "backend/app/api/routes/catalog.py",
+      "sha256": "624099a5a92af0a6fa1dcab85a8ee73be5e33c633c8c1520fc2cec4c0ceffd72"
+    },
+    {
+      "path": "backend/app/api/routes/campaigns.py",
+      "sha256": "61e50f992defac9fc15acb2fa950473b572e0ac9a6931c6d6b6763674a98ea98"
+    },
+    {
+      "path": "backend/app/api/routes/media.py",
+      "sha256": "0d87e1d53c47ebde8afcc4ae42a649df687055532a12fd0510cd92f860db8b5e"
+    },
+    {
+      "path": "backend/app/api/routes/operations.py",
+      "sha256": "7cfd6d7467d83906126523ca785fb49729a3f4207d0778945effa6f45c6115d9"
+    },
+    {
+      "path": "backend/app/api/routes/videos.py",
+      "sha256": "2d5b066f66499d9568e9c627ed5fed259ab8c400d1b1aa036f34756360a10e13"
+    },
+    {
+      "path": "backend/app/api/routes/video_uploads.py",
+      "sha256": "adff00bd5f47194e30df689e82fce9e42f502ef098f8027908f0060a281b6f83"
+    },
+    {
+      "path": "backend/app/api/routes/tags.py",
+      "sha256": "2a33df5759efe885eb070679af041e55ea62f82d7833208d13bf641ce84a70f6"
+    },
+    {
+      "path": "backend/app/api/routes/import_templates.py",
+      "sha256": "bfdc034f1b0ac38aa80a9449c7144873970abc5beb8d5cefc788625226be7d0b"
+    },
+    {
+      "path": "backend/app/api/routes/publishing.py",
+      "sha256": "643c257cee77741d765caefa608521eb8726344121247e50c0da6c87289272c5"
+    },
+    {
+      "path": "backend/app/api/routes/public_catalog.py",
+      "sha256": "33dc060579f8de9cc37191581a541651a5f05cdbb4aa9ea9572927b78718650b"
+    }
+  ],
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/access-profiles",
+      "source": "users.py",
+      "function": "access_profiles",
+      "php_state": "owner-access-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/analytics",
+      "source": "analytics.py",
+      "function": "analytics",
+      "php_state": "analytics-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/analytics/report.csv",
+      "source": "analytics.py",
+      "function": "export",
+      "php_state": "analytics-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/audit",
+      "source": "users.py",
+      "function": "audit",
+      "php_state": "owner-access-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/branches",
+      "source": "branch_directory.py",
+      "function": "branches",
+      "php_state": "branches-adapter-mariadb-tested"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/branches",
+      "source": "branch_directory.py",
+      "function": "save",
+      "php_state": "branches-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/branches/publish",
+      "source": "branch_directory.py",
+      "function": "publish",
+      "php_state": "branches-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/brands",
+      "source": "catalog.py",
+      "function": "brands",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/brands",
+      "source": "catalog.py",
+      "function": "create_brand",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/brands/{brand_id}",
+      "source": "catalog.py",
+      "function": "patch_brand",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/campaign-products",
+      "source": "campaigns.py",
+      "function": "campaign_products",
+      "php_state": "campaigns-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/campaigns",
+      "source": "campaigns.py",
+      "function": "campaigns",
+      "php_state": "campaigns-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/campaigns",
+      "source": "campaigns.py",
+      "function": "create",
+      "php_state": "campaigns-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/campaigns/{campaign_id}",
+      "source": "campaigns.py",
+      "function": "get",
+      "php_state": "campaigns-adapter-mariadb-tested"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/campaigns/{campaign_id}",
+      "source": "campaigns.py",
+      "function": "change",
+      "php_state": "campaigns-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/campaigns/{campaign_id}/products",
+      "source": "campaigns.py",
+      "function": "selected_campaign_products",
+      "php_state": "campaigns-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/categories",
+      "source": "catalog.py",
+      "function": "categories",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/categories",
+      "source": "catalog.py",
+      "function": "create_category",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/categories/{category_id}",
+      "source": "catalog.py",
+      "function": "patch_category",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/categories/{category_id}/thumbnail",
+      "source": "media.py",
+      "function": "category_thumbnail",
+      "php_state": "image-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/contact-requests",
+      "source": "contact_requests.py",
+      "function": "inbox",
+      "php_state": "contacts-registry-adapter-mariadb-tested"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/contact-requests/{request_id}",
+      "source": "contact_requests.py",
+      "function": "change",
+      "php_state": "contacts-registry-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/contact-requests/{request_id}/erase",
+      "source": "contact_requests.py",
+      "function": "erase",
+      "php_state": "contacts-registry-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/credit-partners",
+      "source": "credit_partners.py",
+      "function": "get_partners",
+      "php_state": "credit-adapter-mariadb-tested"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/credit-partners",
+      "source": "credit_partners.py",
+      "function": "save_partners",
+      "php_state": "credit-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/customers",
+      "source": "contact_requests.py",
+      "function": "customers",
+      "php_state": "contacts-registry-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/customers/export.xlsx",
+      "source": "contact_requests.py",
+      "function": "export_customers",
+      "php_state": "contacts-registry-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/customers/{customer_id}/erase",
+      "source": "contact_requests.py",
+      "function": "erase_customer",
+      "php_state": "contacts-registry-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/import-templates",
+      "source": "import_templates.py",
+      "function": "templates",
+      "php_state": "templates-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/import-templates",
+      "source": "import_templates.py",
+      "function": "create",
+      "php_state": "templates-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/import-templates/{template_id}",
+      "source": "import_templates.py",
+      "function": "template",
+      "php_state": "templates-adapter-mariadb-tested"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/import-templates/{template_id}",
+      "source": "import_templates.py",
+      "function": "update",
+      "php_state": "templates-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/import-templates/{template_id}/archive",
+      "source": "import_templates.py",
+      "function": "archive",
+      "php_state": "templates-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/imports",
+      "source": "imports.py",
+      "function": "history",
+      "php_state": "imports-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/imports/inspect",
+      "source": "imports.py",
+      "function": "inspect_file",
+      "php_state": "imports-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/imports/preview",
+      "source": "imports.py",
+      "function": "preview_file",
+      "php_state": "imports-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/imports/preview-from-template/{template_id}",
+      "source": "import_templates.py",
+      "function": "preview",
+      "php_state": "templates-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/imports/{batch_id}",
+      "source": "imports.py",
+      "function": "detail",
+      "php_state": "imports-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/imports/{batch_id}/apply",
+      "source": "imports.py",
+      "function": "apply_batch",
+      "php_state": "imports-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/imports/{batch_id}/report.csv",
+      "source": "imports.py",
+      "function": "report",
+      "php_state": "imports-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/imports/{batch_id}/rollback",
+      "source": "imports.py",
+      "function": "rollback_batch",
+      "php_state": "imports-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/imports/{batch_id}/source",
+      "source": "imports.py",
+      "function": "original_file",
+      "php_state": "imports-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/media",
+      "source": "media.py",
+      "function": "library",
+      "php_state": "image-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/media/images",
+      "source": "media.py",
+      "function": "upload",
+      "php_state": "image-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/media/{asset_id}",
+      "source": "media.py",
+      "function": "asset",
+      "php_state": "image-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/media/{asset_id}/archive",
+      "source": "media.py",
+      "function": "archive",
+      "php_state": "image-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/media/{asset_id}/content",
+      "source": "media.py",
+      "function": "content",
+      "php_state": "image-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/products",
+      "source": "catalog.py",
+      "function": "products",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/products",
+      "source": "catalog.py",
+      "function": "create_product",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/products/bulk",
+      "source": "catalog.py",
+      "function": "bulk_products",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/products/tags/bulk",
+      "source": "tags.py",
+      "function": "bulk",
+      "php_state": "tags-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/products/tags/selection",
+      "source": "tags.py",
+      "function": "selection",
+      "php_state": "tags-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/products/{product_id}",
+      "source": "catalog.py",
+      "function": "product",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/products/{product_id}",
+      "source": "catalog.py",
+      "function": "patch_product",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/products/{product_id}/archive",
+      "source": "catalog.py",
+      "function": "archive_product",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/products/{product_id}/images",
+      "source": "media.py",
+      "function": "gallery",
+      "php_state": "image-adapter-mariadb-tested"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/products/{product_id}/images",
+      "source": "media.py",
+      "function": "change_gallery",
+      "php_state": "image-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/products/{product_id}/inventory",
+      "source": "catalog.py",
+      "function": "inventory",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/products/{product_id}/inventory-history",
+      "source": "catalog.py",
+      "function": "inventory_history",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/products/{product_id}/price",
+      "source": "catalog.py",
+      "function": "price",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/products/{product_id}/prices",
+      "source": "catalog.py",
+      "function": "price_history",
+      "php_state": "catalog-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/products/{product_id}/tags",
+      "source": "tags.py",
+      "function": "product_tags",
+      "php_state": "tags-adapter-mariadb-tested"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/products/{product_id}/tags",
+      "source": "tags.py",
+      "function": "product_tags_change",
+      "php_state": "tags-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/products/{product_id}/video",
+      "source": "videos.py",
+      "function": "product_video",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/products/{product_id}/video",
+      "source": "videos.py",
+      "function": "change_product_video",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/snapshots",
+      "source": "publishing.py",
+      "function": "snapshots",
+      "php_state": "publisher-image-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/snapshots/current",
+      "source": "publishing.py",
+      "function": "current_private",
+      "php_state": "publisher-image-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/snapshots/prepare",
+      "source": "publishing.py",
+      "function": "prepare",
+      "php_state": "publisher-image-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/snapshots/previous",
+      "source": "publishing.py",
+      "function": "previous_private",
+      "php_state": "publisher-image-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/snapshots/reconcile",
+      "source": "publishing.py",
+      "function": "reconcile",
+      "php_state": "publisher-image-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/snapshots/rollback",
+      "source": "publishing.py",
+      "function": "rollback",
+      "php_state": "publisher-image-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/snapshots/{version}/activate",
+      "source": "publishing.py",
+      "function": "activate",
+      "php_state": "publisher-image-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/snapshots/{version}/media/{media_id}/main.mp4",
+      "source": "publishing.py",
+      "function": "preview_video",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "HEAD",
+      "path": "/api/v1/admin/snapshots/{version}/media/{media_id}/main.mp4",
+      "source": "publishing.py",
+      "function": "preview_video",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/snapshots/{version}/media/{media_id}/{variant}.webp",
+      "source": "publishing.py",
+      "function": "preview_image",
+      "php_state": "publisher-image-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/snapshots/{version}/preview",
+      "source": "publishing.py",
+      "function": "preview",
+      "php_state": "publisher-image-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/system/status",
+      "source": "operations.py",
+      "function": "system_status",
+      "php_state": "owner-system-status-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/tags",
+      "source": "tags.py",
+      "function": "tags",
+      "php_state": "tags-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/tags",
+      "source": "tags.py",
+      "function": "create_tag",
+      "php_state": "tags-adapter-mariadb-tested"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/tags/{tag_id}",
+      "source": "tags.py",
+      "function": "rename",
+      "php_state": "tags-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "source": "users.py",
+      "function": "users",
+      "php_state": "owner-access-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/users",
+      "source": "users.py",
+      "function": "create",
+      "php_state": "owner-access-adapter-mariadb-tested"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/users/{user_id}",
+      "source": "users.py",
+      "function": "patch",
+      "php_state": "owner-access-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/users/{user_id}/password",
+      "source": "users.py",
+      "function": "password",
+      "php_state": "owner-access-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/video-uploads",
+      "source": "video_uploads.py",
+      "function": "pending",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/admin/video-uploads",
+      "source": "video_uploads.py",
+      "function": "options",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/video-uploads",
+      "source": "video_uploads.py",
+      "function": "create",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/video-uploads/config",
+      "source": "video_uploads.py",
+      "function": "configuration",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/video-uploads/{identifier}",
+      "source": "video_uploads.py",
+      "function": "cancel",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "HEAD",
+      "path": "/api/v1/admin/video-uploads/{identifier}",
+      "source": "video_uploads.py",
+      "function": "head",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/video-uploads/{identifier}",
+      "source": "video_uploads.py",
+      "function": "append",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/video-uploads/{identifier}/finalize",
+      "source": "video_uploads.py",
+      "function": "finalize",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/videos",
+      "source": "videos.py",
+      "function": "library",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/videos",
+      "source": "videos.py",
+      "function": "upload",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/videos/{asset_id}",
+      "source": "videos.py",
+      "function": "asset",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/videos/{asset_id}/archive",
+      "source": "videos.py",
+      "function": "archive",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/videos/{asset_id}/content",
+      "source": "videos.py",
+      "function": "content",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "HEAD",
+      "path": "/api/v1/admin/videos/{asset_id}/content",
+      "source": "videos.py",
+      "function": "content",
+      "php_state": "not-ported"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/analytics/events",
+      "source": "analytics.py",
+      "function": "ingest",
+      "php_state": "analytics-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "source": "auth.py",
+      "function": "login",
+      "php_state": "auth-adapter-sqlite-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "source": "auth.py",
+      "function": "logout",
+      "php_state": "auth-adapter-sqlite-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "source": "auth.py",
+      "function": "me",
+      "php_state": "auth-adapter-sqlite-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/branches",
+      "source": "branch_directory.py",
+      "function": "public_branches",
+      "php_state": "branches-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/current",
+      "source": "public_catalog.py",
+      "function": "current_public",
+      "php_state": "reader-library-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/versions/{version}/data.json",
+      "source": "public_catalog.py",
+      "function": "public_data",
+      "php_state": "reader-library-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/versions/{version}/media/{media_id}/main.mp4",
+      "source": "public_catalog.py",
+      "function": "public_video",
+      "php_state": "reader-library-tested"
+    },
+    {
+      "method": "HEAD",
+      "path": "/api/v1/catalog/versions/{version}/media/{media_id}/main.mp4",
+      "source": "public_catalog.py",
+      "function": "public_video",
+      "php_state": "reader-library-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/versions/{version}/media/{media_id}/{variant}.webp",
+      "source": "public_catalog.py",
+      "function": "public_image",
+      "php_state": "reader-library-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contact-options",
+      "source": "contact_requests.py",
+      "function": "options",
+      "php_state": "contacts-registry-adapter-mariadb-tested"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/contact-requests",
+      "source": "contact_requests.py",
+      "function": "create",
+      "php_state": "contacts-registry-adapter-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health/live",
+      "source": "health.py",
+      "function": "live",
+      "php_state": "health-adapter-partial-mariadb-tested"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health/ready",
+      "source": "health.py",
+      "function": "ready",
+      "php_state": "health-adapter-partial-mariadb-tested"
+    }
+  ]
+}

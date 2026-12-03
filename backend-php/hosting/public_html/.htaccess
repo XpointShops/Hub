@@ -1,0 +1,8 @@
+# PRIVATE PREVIEW PACKAGE: deny all until owner-approved access/HTTPS configuration.
+# Never remove this gate as part of automatic extraction or database installation.
+Require all denied
+Options -Indexes
+DirectoryIndex index.html
+<FilesMatch "(^\.|^(application|operations|manifest)\.json$|\.(sql|log|zip|env|bak|ini)$)">
+    Require all denied
+</FilesMatch>

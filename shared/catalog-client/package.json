@@ -1,0 +1,8 @@
+{
+  "name": "@xpoint/catalog-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {".": {"types": "./index.d.ts", "default": "./index.js"}, "./snapshots": {"types": "./snapshots.d.ts", "default": "./snapshots.mjs"}},
+  "scripts": {"test": "node --test tests/*.test.mjs"}
+}

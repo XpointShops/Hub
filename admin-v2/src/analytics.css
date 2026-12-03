@@ -1,0 +1,20 @@
+.usage-report { max-inline-size: 76rem; }
+.usage-actions, .usage-actions > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.usage-actions { margin-block: 1.25rem; }
+.usage-grid, .usage-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; }
+.usage-panel, .usage-kpis > div { background: white; border: 1px solid #ddd; border-radius: .9rem; padding: 1rem; min-inline-size: 0; }
+.usage-panel h2 { font-size: 1.05rem; margin-block: 0 .6rem; }
+.usage-panel ul { padding: 0; margin: 0; list-style: none; }
+.usage-panel li { display: flex; justify-content: space-between; gap: .6rem; padding-block: .5rem; border-block-end: 1px solid #eee; }
+.usage-panel li span { flex-shrink: 0; }
+.usage-panel li bdi { overflow-wrap: anywhere; }
+.usage-kpis dd { margin: .4rem 0 0; font-weight: 800; font-size: 1.8rem; }
+.usage-purchase { margin-block:1.5rem 2rem; }.usage-purchase>header h2 { font-size:1.25rem; }.usage-purchase>header p { max-width:70ch; line-height:1.9; }
+.usage-purchase-kpis { grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); }.usage-purchase-kpis .usage-confirmed { border-inline-start:4px solid #c14a10; background:#fff5ee; }.usage-confirmed small { display:block; margin-top:8px; font-weight:400; font-size:12px; color:#684532; }
+.usage-purchase>.usage-panel { margin-top:12px; }.usage-table-scroll { overflow:auto; max-width:100%; border:1px solid var(--line,#d7dee4); border-radius:12px; }.usage-table-scroll:focus-visible { outline:3px solid #4a91ce; outline-offset:3px; }
+.usage-table-scroll table { border-collapse:collapse; width:100%; min-width:780px; font-variant-numeric:tabular-nums; }.usage-table-scroll th,.usage-table-scroll td { padding:12px; border-bottom:1px solid var(--line,#d7dee4); text-align:start; }.usage-table-scroll tbody th { min-width:200px; max-width:320px; overflow-wrap:anywhere; font-weight:600; }.usage-table-scroll th small { display:block; font-size:.75rem; color:var(--muted,#626c76); margin-top:4px; }
+html[data-theme="dark"] .usage-purchase-kpis .usage-confirmed { background:#34291f; border-color:#ffb582; }html[data-theme="dark"] .usage-confirmed small { color:#efceae; }
+html[data-theme="dark"] .usage-panel,html[data-theme="dark"] .usage-kpis>div { background:var(--theme-surface); color:var(--ink); border-color:var(--line); }
+html[data-theme="dark"] .usage-kpis dt { color:var(--muted); }html[data-theme="dark"] .usage-kpis dd { color:var(--ink); }
+html[data-theme="dark"] .usage-panel li { border-color:var(--line); }
+.customer-list { display:grid; gap:12px; }.customer-card { display:flex; align-items:start; justify-content:space-between; gap:16px; padding:16px; border:1px solid var(--line); border-radius:16px; overflow-wrap:anywhere; }.customer-card h3 { margin:0 0 8px; }.customer-card p { margin:0 0 8px; }.customer-card small { color:var(--muted); }.customer-card>span { flex-shrink:0; font-size:12px; }@media(max-width:480px){.customer-card{flex-direction:column;gap:10px;}}

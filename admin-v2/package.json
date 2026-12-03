@@ -1,0 +1,73 @@
+{
+  "name": "@xpoint/admin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "test:public": "playwright test --config playwright.public.config.ts",
+    "storybook": "storybook dev --host 127.0.0.1 --port 6006 --no-open --disable-telemetry",
+    "storybook:build": "storybook build --output-dir ../.artifacts/storybook --disable-telemetry",
+    "test:lighthouse": "node ../scripts/run-local-lighthouse.mjs"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "6.3.1",
+    "@dnd-kit/sortable": "10.0.0",
+    "@dnd-kit/utilities": "3.2.2",
+    "@fullcalendar/core": "6.1.22",
+    "@fullcalendar/daygrid": "6.1.22",
+    "@fullcalendar/list": "6.1.22",
+    "@fullcalendar/luxon3": "6.1.22",
+    "@fullcalendar/react": "6.1.22",
+    "@tanstack/react-table": "8.21.3",
+    "@tiptap/core": "3.34.0",
+    "@tiptap/pm": "3.34.0",
+    "@tiptap/react": "3.34.0",
+    "@tiptap/starter-kit": "3.34.0",
+    "@uppy/core": "6.3.1",
+    "@uppy/dashboard": "6.0.3",
+    "@uppy/locales": "5.3.2",
+    "@uppy/tus": "6.0.1",
+    "@xpoint/catalog-client": "file:../shared/catalog-client",
+    "echarts": "6.1.0",
+    "exceljs": "4.4.0",
+    "luxon": "3.7.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.92.0",
+    "zod": "4.6.7"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "11.1.1"
+    },
+    "@joshwooding/vite-plugin-react-docgen-typescript": {
+      "glob": "14.0.6",
+      "minimatch": "11.0.8"
+    },
+    "glob@14.0.6": {
+      "minimatch": "11.0.8"
+    },
+    "basic-ftp": "6.2.6"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@lhci/cli": "0.16.1",
+    "@playwright/test": "1.64.1",
+    "@storybook/addon-a11y": "10.6.7",
+    "@storybook/react-vite": "10.6.7",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "storybook": "10.6.7",
+    "typescript": "7.0.2",
+    "vite": "8.3.5",
+    "vitest": "5.0.5"
+  }
+}

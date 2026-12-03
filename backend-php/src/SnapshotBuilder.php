@@ -1,0 +1,47 @@
+<?php
+declare(strict_types=1);
+namespace XPoint;
+
+/** Whitelist-only public V4 serializer. No raw uploads, stock quantities, audit or account data. */
+final class SnapshotBuilder
+{
+    public function __construct(private readonly \PDO $db,private readonly MediaService $media) {}
+    private function rows(string $sql,int $maximum):array { $mysql=$this->db->getAttribute(\PDO::ATTR_DRIVER_NAME)==='mysql'; $buffered=$mysql ? $this->db->getAttribute(\PDO::MYSQL_ATTR_USE_BUFFERED_QUERY) : null; $q=null; try { if($mysql) $this->db->setAttribute(\PDO::MYSQL_ATTR_USE_BUFFERED_QUERY,false); $q=$this->db->query($sql.' LIMIT '.($maximum+1)); $rows=[]; while($row=$q->fetch(\PDO::FETCH_ASSOC)) { if(count($rows)>=$maximum) throw new ApiError(400,'حجم داده برای انتشار از حد مجاز بیشتر است.'); RuntimeBudget::ensure(strlen(CatalogInput::json($row))*3+65536); $rows[]=$row; } return $rows; } finally { if($q!==null) $q->closeCursor(); if($mysql) $this->db->setAttribute(\PDO::MYSQL_ATTR_USE_BUFFERED_QUERY,$buffered); } }
+    public function source():array
+    {
+        return ['products'=>$this->rows('SELECT id,sku,name,brand_id,category_id,description,specifications,availability_status,visibility_override,is_draft,archived_at,updated_at,revision_no FROM xp_products ORDER BY id',20000),'prices'=>$this->rows('SELECT id,product_id,amount_rial,business_date,valid_from FROM xp_product_prices WHERE valid_to IS NULL ORDER BY id',20000),'brands'=>$this->rows('SELECT * FROM xp_brands ORDER BY id',5000),'categories'=>$this->rows('SELECT * FROM xp_categories ORDER BY id',5000),'media'=>$this->rows('SELECT * FROM xp_media_assets ORDER BY id',100000),'media_links'=>$this->rows('SELECT * FROM xp_product_media ORDER BY product_id,sort_order,media_id',100000),'tags'=>$this->rows('SELECT * FROM xp_tags ORDER BY id',5000),'tag_links'=>$this->rows('SELECT * FROM xp_product_tags ORDER BY product_id,tag_id',100000),'campaigns'=>$this->rows('SELECT * FROM xp_campaigns ORDER BY id',5000),'credits'=>$this->rows("SELECT kind,draft,revision_no FROM xp_documents WHERE kind='credit'",1)];
+    }
+    public function revision(array $source):string
+    {
+        // PDO_mysql stringifies ints while SQLite does not. Canonicalize persisted scalars first.
+        $integer=['is_draft','is_enabled','archived','level','sort_order','revision_no','width','height','size_bytes'];
+        foreach($source as &$rows) foreach($rows as &$row) foreach($row as $key=>&$value) { if($value!==null && in_array($key,$integer,true)) $value=(int)$value; if($value!==null && in_array($key,['amount_rial'],true)) $value=(string)$value; if(is_string($value) && in_array($key,['specifications','metadata_json','product_ids','draft'],true)) $value=json_decode($value,false,32,JSON_THROW_ON_ERROR); } unset($value,$row,$rows); return CatalogInput::fingerprint($source);
+    }
+    public function build(string $token,array $source):array
+    {
+        $tree=new CategoryTree($source['categories']); $brands=array_column($source['brands'],null,'id'); $assets=array_column($source['media'],null,'id'); $prices=[]; foreach($source['prices'] as $price) { if(isset($prices[$price['product_id']])) throw new ApiError(409,'قیمت فعال تکراری است.'); $prices[$price['product_id']]=$price; }
+        $tagNames=array_column($source['tags'],'name','id'); $tags=[]; foreach($source['tag_links'] as $link) { if(!isset($tagNames[$link['tag_id']])) throw new ApiError(409,'برچسب متصل وجود ندارد.'); $tags[$link['product_id']][]=$tagNames[$link['tag_id']]; }
+        $links=[]; foreach($source['media_links'] as $link) $links[$link['product_id']][]=$link;
+        $files=[]; $cache=[]; $bytesTotal=0;
+        $image=function(string $id,string $role='gallery',?string $alt=null) use($token,$assets,&$files,&$cache,&$bytesTotal):array {
+            $asset=$assets[$id] ?? null; if(!$asset || $asset['kind']!=='image' || $asset['content_type']!=='image/webp' || (bool)$asset['archived']) throw new ApiError(400,'رسانه عمومی باید عکس معتبر، فعال و پردازش‌شده باشد.');
+            if(!isset($cache[$id])) { foreach(['main','thumb'] as $variant) { RuntimeBudget::ensure(16777216); $bytes=$this->media->publicationContent($id,$variant); $bytesTotal+=strlen($bytes); if($bytesTotal>512*1024*1024) throw new ApiError(413,'حجم رسانه انتشار بیش از حد مجاز است.'); RuntimeBudget::ensure(strlen($bytes)*2); $files['media/'.$id.'/'.$variant.'.webp']=$bytes; } $cache[$id]=['id'=>$id,'width'=>(int)$asset['width'],'height'=>(int)$asset['height'],'main'=>'media/'.$id.'/main.webp','thumbnail'=>'media/'.$id.'/thumb.webp']; } return $cache[$id]+['role'=>$role,'alt_text'=>$alt];
+        };
+        $products=[]; $counts=[]; $usedBrands=[]; $sourceProducts=$source['products']; usort($sourceProducts,static fn(array $a,array $b):int=>strcmp($a['sku'],$b['sku']));
+        foreach($sourceProducts as $product) {
+            $brand=$product['brand_id']===null ? null : ($brands[$product['brand_id']] ?? null);
+            if((bool)$product['is_draft'] || $product['archived_at']!==null || $product['visibility_override']==='hidden' || $product['availability_status']==='عدم نمایش' || ($product['brand_id']!==null && (!$brand || !(bool)$brand['is_enabled'])) || ($product['category_id']!==null && !$tree->enabled($product['category_id']))) continue;
+            if(!in_array($product['availability_status'],['موجود','ناموجود'],true) || trim($product['sku'])==='' || trim($product['name'])==='') throw new ApiError(400,'اطلاعات عمومی محصول معتبر نیست.'); $pictures=[];
+            foreach($links[$product['id']] ?? [] as $link) { if(!in_array($link['role'],['primary','gallery'],true)) throw new ApiError(503,'انتشار ویدئوی متصل تا تکمیل تأیید ماژول ویدئو متوقف است؛ ویدئو حذف یا نادیده گرفته نمی‌شود.'); $pictures[]=$image($link['media_id'],$link['role'],$link['alt_text']); }
+            $names=$tags[$product['id']] ?? []; sort($names,SORT_STRING); $price=$prices[$product['id']] ?? null; if($price!==null) CatalogInput::amount((string)$price['amount_rial'],'rial'); $specs=CatalogInput::specifications(json_decode($product['specifications'],false,16,JSON_THROW_ON_ERROR));
+            $products[]=['id'=>$product['id'],'sku'=>$product['sku'],'name'=>$product['name'],'brand_id'=>$product['brand_id'],'brand_name'=>$brand['name'] ?? null,'category_id'=>$product['category_id'],'category_path'=>$tree->names($product['category_id']),'availability_status'=>$product['availability_status'],'price_rial'=>$price===null ? null : (string)$price['amount_rial'],'price_business_date'=>$price['business_date'] ?? null,'description'=>$product['description'],'specifications'=>$specs,'tags'=>$names,'images'=>$pictures,'video'=>null]; if($brand) $usedBrands[$brand['id']]=true; foreach($tree->paths[$product['category_id'] ?? ''] ?? [] as $node) $counts[$node['id']]=($counts[$node['id']] ?? 0)+1;
+        }
+        $categories=[]; $ordered=array_values($tree->rows); usort($ordered,static fn(array $a,array $b):int=>[$a['level'],$a['sort_order'],$a['name'],$a['id']]<=>[$b['level'],$b['sort_order'],$b['name'],$b['id']]);
+        foreach($ordered as $category) if($tree->enabled($category['id'])) $categories[]=['id'=>$category['id'],'parent_id'=>$category['parent_id'],'name'=>$category['name'],'slug'=>$category['slug'],'level'=>$category['level'],'sort_order'=>$category['sort_order'],'path'=>$tree->names($category['id']),'product_count'=>$counts[$category['id']] ?? 0,'thumbnail'=>$category['thumbnail_media_id']===null ? null : $image($category['thumbnail_media_id'])];
+        $publicIds=array_column($products,'id'); $campaigns=[];
+        foreach($source['campaigns'] as $campaign) if((bool)$campaign['is_enabled']) { $selected=json_decode($campaign['product_ids'],true,16,JSON_THROW_ON_ERROR); if(!is_array($selected) || !array_is_list($selected) || count($selected)>2000) throw new ApiError(400,'انتخاب محصولات جشنواره معتبر نیست.'); $campaigns[]=['id'=>$campaign['id'],'title'=>$campaign['title'],'description'=>$campaign['description'],'cta_text'=>$campaign['cta_text'],'cta_url'=>CampaignService::url($campaign['cta_url']),'placement'=>$campaign['placement'],'starts_at'=>$campaign['starts_at'],'ends_at'=>$campaign['ends_at'],'image'=>$campaign['media_id']===null ? null : $image($campaign['media_id']),'product_ids'=>array_values(array_intersect($selected,$publicIds))]; }
+        $credits=[]; foreach($source['credits'] as $row) { $document=json_decode($row['draft'],true,16,JSON_THROW_ON_ERROR); if(!is_array($document['partners'] ?? null) || count($document['partners'])>48) throw new ApiError(400,'فهرست لندتک معتبر نیست.'); foreach($document['partners'] as $partner) if($partner['is_enabled']) $credits[]=['id'=>$partner['id'],'name'=>$partner['name'],'description'=>$partner['description']==='' ? null : $partner['description'],'image'=>$partner['logo_media_id']===null ? null : $image($partner['logo_media_id'])]; }
+        $publicBrands=[]; foreach($brands as $id=>$brand) if(isset($usedBrands[$id])) $publicBrands[]=['id'=>$id,'name'=>$brand['name']]; usort($publicBrands,static fn(array $a,array $b):int=>strcmp($a['name'],$b['name']));
+        $data=['schema_version'=>4,'products'=>$products,'brands'=>$publicBrands,'categories'=>$categories,'campaigns'=>$campaigns,'credit_partners'=>$credits]; $encoded=CatalogInput::json($data); if(strlen($encoded)>32*1024*1024) throw new ApiError(413,'داده انتشار بیش از حد بزرگ است.'); $files['data.json']=$encoded; return [$data,$files];
+    }
+}

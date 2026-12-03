@@ -1,0 +1,13 @@
+[
+  {"key":"blu","name":"بلو بانک","x":335,"y":42,"width":78,"height":50},
+  {"key":"refah-card","name":"کارت رفاهی","x":207,"y":39,"width":50,"height":69},
+  {"key":"snapp-pay","name":"اسنپ پی","x":49,"y":44,"width":98,"height":61},
+  {"key":"tara","name":"تارا","x":346,"y":217,"width":60,"height":58},
+  {"key":"karizma","name":"کاریزما","x":202,"y":207,"width":64,"height":64},
+  {"key":"refah-pay","name":"رفاه پی","x":68,"y":206,"width":50,"height":69},
+  {"key":"now-pay","name":"نو پی","x":341,"y":379,"width":59,"height":64},
+  {"key":"kala-pay","name":"کالا پی","x":192,"y":375,"width":71,"height":66},
+  {"key":"jet-vam","name":"جت وام","x":68,"y":375,"width":59,"height":68},
+  {"key":"atma","name":"اتما","x":129,"y":554,"width":69,"height":58},
+  {"key":"isiran","name":"ایزایران","x":273,"y":547,"width":59,"height":71}
+]

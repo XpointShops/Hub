@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+const seed = JSON.parse(readFileSync(new URL('../../../branches-v2/seed.json', import.meta.url), 'utf8'));
+for (const width of [375, 768, 1440]) for (const scheme of ['light', 'dark'] as const) test(`branch call action stands out at ${width}px ${scheme}`, async ({ page }) => {
+  await page.route('**/api/v1/branches', route => route.fulfill({ json: seed }));
+  await page.emulateMedia({ colorScheme: scheme });
+  await page.setViewportSize({ width, height: 1000 });
+  await page.goto('/branches/');
+  await page.locator('#province-select').selectOption('تهران');
+  const card = page.locator('.branch-card').first();
+  const call = card.locator('a[href^="tel:"]').first();
+  await expect(call).toBeVisible();
+  await expect(call).toHaveAttribute('href', /^tel:0[0-9]{10}$/);
+  await expect(call).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(call).toHaveCSS('font-weight', '800');
+  expect((await call.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  expect(await call.evaluate(node => getComputedStyle(node).backgroundImage)).toContain('linear-gradient');
+  const result = await new AxeBuilder({ page }).include('.branch-card').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(result.violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) }))).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await card.screenshot({ path: `../.artifacts/branches-integration/call-${width}-${scheme}.png` });
+});
+
+for (const width of [375, 768, 1440]) test(`integrated locator keeps map/search/contact at ${width}px`, async ({ page }) => {
+  await page.route('**/api/v1/branches', route => route.fulfill({ json: seed }));
+  await page.setViewportSize({ width, height: 1000 });
+  await page.goto('/branches/');
+  await expect(page.getByRole('heading', { name: 'شعبه موردنظرتان را پیدا کنید', exact: true })).toBeVisible();
+  await expect(page.locator('#map-loading')).toBeHidden();
+  await expect(page.getByRole('link', { name: '← بازگشت به کاتالوگ' })).toHaveAttribute('href', '/');
+  await page.locator('#province-select').selectOption('تهران');
+  await expect(page.locator('.branch-card').first()).toBeVisible();
+  expect(await page.locator('#pins circle').count()).toBeGreaterThan(0);
+  const link = page.locator('.branch-card a[href^="https://neshan.org/maps/routing/car/destination/"]').first();
+  await expect(link).toBeVisible();
+  const photo = page.locator('.branch-photo img').first();
+  await photo.scrollIntoViewIfNeeded();
+  await expect.poll(() => photo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: `../.artifacts/branches-integration/locator-${width}.png`, fullPage: true });
+});

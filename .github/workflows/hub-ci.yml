@@ -1,0 +1,73 @@
+name: Hub tests (no deployment)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hub-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.repository == 'XpointShops/Hub'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      mysql:
+        # CI only. Actual provider patch and PHP-FPM still require host acceptance.
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: hub-ci-${{ github.run_id }}-${{ github.run_attempt }}
+          MYSQL_ROOT_HOST: '%'
+        ports:
+          - 127.0.0.1:3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea # v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, pdo_sqlite, mbstring, intl, bcmath, gd, zip, xmlreader, fileinfo
+          coverage: none
+      - name: Verify static catalog and shared protocol
+        run: node --test catalog-v2/tests/*.test.mjs shared/catalog-client/tests/*.test.mjs
+      - name: Test and build React administration
+        working-directory: admin-v2
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+      - name: Verify locked SQL and PHP syntax
+        run: |
+          python scripts/export-php-migrations.py --check
+          find backend-php -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Real isolated MySQL, migrations, backup and restore
+        env:
+          HUB_CI_MYSQL_PORT: '3306'
+          HUB_CI_MYSQL_PASSWORD: hub-ci-${{ github.run_id }}-${{ github.run_attempt }}
+        run: python scripts/run-hub-php-ci.py
+      - name: Verify split-host public build
+        run: node catalog-v2/build.mjs --api-base=https://hub-api.example.invalid/api/v1 --public-base=/Hub/
+      - name: Retain safe CI summary only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: hub-ci-summary
+          path: .artifacts/hub-ci/summary.json
+          if-no-files-found: warn
+          retention-days: 7

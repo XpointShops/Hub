@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f26322" />
+  <meta name="description" content="کاتالوگ به‌روز محصولات X.Point با فیلتر دسته‌بندی و برند" />
+  <title>X.Point | انتخاب درست، ساده‌تر</title>
+  <link rel="stylesheet" href="styles.css?v=20261021-3" />
+</head>
+<body>
+  <a class="skip-link" href="#products">رفتن به محصولات</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#" aria-label="صفحه اصلی X.Point">
+        <img src="assets/xpoint.svg" alt="X.Point" />
+      </a>
+      <nav aria-label="ناوبری اصلی">
+        <a href="#categories">دسته‌بندی‌ها</a>
+        <a href="#products">محصولات</a>
+        <a href="#guide">راهنمای خرید</a>
+      </nav>
+      <button class="support-link" type="button" data-scroll-products>مشاهده محصولات</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="drive-banner shell" id="driveBanner" aria-label="بنرهای ویژه X.Point" hidden>
+      <div class="drive-banner-track" id="driveBannerTrack"></div>
+      <div class="drive-banner-controls">
+        <button type="button" id="bannerPrev" aria-label="بنر قبلی">→</button>
+        <div class="drive-banner-dots" id="driveBannerDots" aria-label="انتخاب بنر"></div>
+        <button type="button" id="bannerNext" aria-label="بنر بعدی">←</button>
+      </div>
+    </section>
+
+    <section class="festival-strip shell" id="festivalStrip" aria-live="polite" hidden>
+      <div>
+        <span>جشنواره فعال</span>
+        <strong id="festivalTitle"></strong>
+        <p id="festivalDescription"></p>
+      </div>
+      <a id="festivalLink" href="#products">مشاهده جشنواره <span aria-hidden="true">←</span></a>
+    </section>
+
+    <section class="hero-combined shell" id="hero" aria-labelledby="hero-title">
+      <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> کاتالوگ هوشمند X.Point</p>
+        <h1 id="hero-title">انتخاب درست،<br /><em>ساده‌تر.</em></h1>
+        <p class="hero-lead">محصول، قیمت نقد و موجودی را شفاف ببینید؛ بین برندها مقایسه کنید و با خیال راحت انتخاب کنید.</p>
+        <div class="hero-actions">
+          <button class="primary-button" type="button" data-scroll-products>دیدن همه محصولات <span aria-hidden="true">←</span></button>
+        </div>
+      </div>
+
+      </div>
+
+    <div class="category-section" id="categories" aria-labelledby="category-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="category-title">دنبال چه چیزی هستید؟</h2>
+        </div>
+      </div>
+      <div class="category-rail" id="categoryRail" role="group" aria-label="دسته‌های اصلی"></div>
+      <div class="subcategory-rail" id="subcategoryRail" role="region" aria-label="زیرمجموعه‌ها" hidden></div>
+    </div>
+    </section>
+
+    <section class="catalog shell" id="products" aria-labelledby="products-title">
+      <aside class="filters" aria-label="فیلتر محصولات">
+        <div class="filter-head">
+          <details class="brand-filter-details">
+            <summary class="brand-filter-toggle">
+              <span class="brand-filter-title">
+                <span class="filter-kicker" id="brandFilterContext">برای همه محصولات</span>
+                <span class="brand-filter-name">برندهای مرتبط</span>
+              </span>
+              <span class="filter-chevron" aria-hidden="true">⌄</span>
+            </summary>
+            <div id="brandFilters" class="brand-filters"></div>
+          </details>
+          <button class="clear-filters" id="clearFilters" type="button">پاک کردن</button>
+        </div>
+        <div class="value-card" id="guide">
+          <p>ارزش خرید فقط قیمت نیست.</p>
+          <small>اصالت، گارانتی و پشتیبانی را هم در انتخاب خود بسنجید.</small>
+        </div>
+      </aside>
+
+      <div class="product-area">
+        <div class="catalog-toolbar">
+          <div>
+            <p class="eyebrow"><span></span> انتخاب‌های موجود</p>
+            <h2 id="products-title">محصولات <small id="resultCount"></small></h2>
+          </div>
+          <div class="toolbar-actions">
+            <label class="search-box">
+              <span class="sr-only">جستجو</span>
+              <input id="searchInput" type="search" placeholder="جستجوی نام، برند یا کد..." autocomplete="off" />
+              <span aria-hidden="true">⌕</span>
+            </label>
+            <label class="sort-box">
+              <span class="sr-only">مرتب‌سازی</span>
+              <select id="sortSelect">
+                <option value="featured">پیشنهاد X.Point</option>
+                <option value="price-asc">کمترین قیمت</option>
+                <option value="price-desc">بیشترین قیمت</option>
+                <option value="name">نام محصول</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div id="activeFilters" class="active-filters" aria-live="polite"></div>
+        <div id="loadingState" class="state-card" hidden>در حال دریافت آخرین فهرست محصولات…</div>
+        <div id="errorState" class="state-card state-error" hidden></div>
+        <div id="productGrid" class="product-grid"></div>
+        <div id="emptyState" class="empty-state" hidden>
+          <span>⌕</span>
+          <h3>محصولی با این مشخصات پیدا نشد</h3>
+          <p>فیلترها را تغییر دهید یا عبارت دیگری جستجو کنید.</p>
+          <button type="button" id="emptyReset">نمایش همه محصولات</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="recently-viewed shell" id="recentlyViewedSection" aria-labelledby="recentlyViewedTitle" hidden>
+      <div class="section-heading recently-viewed-heading">
+        <div>
+          <p class="eyebrow"><span></span> ادامه انتخاب</p>
+          <h2 id="recentlyViewedTitle">محصولات اخیراً دیده‌شده</h2>
+        </div>
+      </div>
+      <div id="recentlyViewedGrid" class="recent-products-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <img src="assets/xpoint.svg" alt="X.Point" />
+        <p>زندگی هوشمند، آینده <span>روشن</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <template id="productTemplate">
+    <article class="product-card">
+      <div class="product-image-wrap">
+        <span class="stock-badge"></span>
+        <div class="product-tags" aria-label="برچسب‌های محصول"></div>
+        <img class="product-image" alt="" loading="lazy" />
+      </div>
+      <div class="product-info">
+        <div class="product-meta"><span class="product-brand"></span><span class="product-code"></span></div>
+        <h3 class="product-name"></h3>
+        <span class="product-category"></span>
+        <div class="price-block">
+          <span>قیمت نقد</span>
+          <strong class="product-price"></strong>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <div class="product-modal-layer" id="productModal" hidden>
+    <section class="product-modal" role="dialog" aria-modal="true" aria-labelledby="modalProductName" tabindex="-1">
+      <button class="modal-close" id="modalClose" type="button" aria-label="بستن">×</button>
+      <div class="modal-gallery">
+        <div class="modal-media-tabs" id="modalMediaTabs" role="tablist" aria-label="رسانه‌های محصول"></div>
+        <div class="modal-media-stage" id="modalMediaStage"></div>
+        <div class="modal-thumbnails" id="modalThumbnails" aria-label="تصاویر محصول"></div>
+      </div>
+      <div class="modal-copy">
+        <div class="modal-heading">
+          <span class="modal-category" id="modalProductCategory"></span>
+          <h2 id="modalProductName"></h2>
+          <div class="modal-tags" id="modalProductTags" aria-label="برچسب‌های محصول"></div>
+        </div>
+        <section class="modal-description-section" aria-labelledby="modalDescriptionTitle">
+          <h3 id="modalDescriptionTitle">توضیحات محصول</h3>
+          <div class="modal-description" id="modalProductDescription"></div>
+        </section>
+        <dl class="modal-details">
+          <div><dt>برند</dt><dd id="modalProductBrand"></dd></div>
+          <div><dt>کد محصول</dt><dd id="modalProductCode"></dd></div>
+          <div><dt>وضعیت</dt><dd id="modalProductStock"></dd></div>
+        </dl>
+        <div class="modal-price"><span>قیمت نقد</span><strong id="modalProductPrice"></strong></div>
+        <section class="modal-related" id="modalRelatedSection" aria-labelledby="modalRelatedTitle" hidden>
+          <h3 id="modalRelatedTitle">محصولات مشابه</h3>
+          <div class="related-products-grid" id="modalRelatedProducts"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <script src="config.js?v=20261021-2"></script>
+  <script src="category-tree.js?v=20260908-1"></script>
+  <script src="app.js?v=20261021-4"></script>
+</body>
+</html>

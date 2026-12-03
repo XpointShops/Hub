@@ -1,0 +1,46 @@
+[
+  {
+    "name": "0001_auth_foundation.sql",
+    "sha256": "5474357fe01ff90f2b1eb087abef81de7d2aa51fa7ba5adfe226b69b72770cc4"
+  },
+  {
+    "name": "0002_catalog.sql",
+    "sha256": "5d5a225bd639e009475cb1d1d7a062935dbf009f4c697a1cf4a690857eeaa0a0"
+  },
+  {
+    "name": "0003_tags.sql",
+    "sha256": "65a0614054ca9f134b01d685763a89de6532a50749f513a40182b4a18e9c5356"
+  },
+  {
+    "name": "0004_media.sql",
+    "sha256": "f179db1fbf59cdabc949e296bfc864db314221ea047f713b3c6ad30e148b34f4"
+  },
+  {
+    "name": "0005_imports.sql",
+    "sha256": "042a7c6261c34a3d7e99f77229d4891ee184bb389f342589092d3ae08da1aa35"
+  },
+  {
+    "name": "0006_templates.sql",
+    "sha256": "84b5b3f211a9f03cd4fe90280a88768b62498575c70d51ac0b5696f81f275aab"
+  },
+  {
+    "name": "0007_user_management.sql",
+    "sha256": "498ec217f35f83e5ed9670b86ce3101ff8c280b2a2697d2f846b9b73742bfcad"
+  },
+  {
+    "name": "0008_marketing.sql",
+    "sha256": "2b9e6308b124c648b95ce16e97be16b6c86473127e5d30c8cf69b34528c2d9f9"
+  },
+  {
+    "name": "0009_snapshots.sql",
+    "sha256": "7c30d2cae3075bd54dcc296ae125fae1956ea2a9a7dc588c6177b8d6b1d2b6b6"
+  },
+  {
+    "name": "0010_contacts.sql",
+    "sha256": "ccad4d078c31ba96a15b7469e0b1ba517d26996b2cb1c283370483772975e898"
+  },
+  {
+    "name": "0011_analytics.sql",
+    "sha256": "efd753f035a2dff63c5126501c8770c2fb12dccf93dbe1597f7f22e8eedcbf67"
+  }
+]

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نمونه مسیر خرید | بادی</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f3f4f5; color: #202124;
+    font-family: Tahoma, Arial, sans-serif; line-height: 1.7;
+  }
+  .page { width: min(100%, 760px); margin: auto; padding: 18px 16px 48px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .brand { font-size: 26px; font-weight: 900; letter-spacing: -1px; }
+  .brand span { color: #f36b32; }
+  .help { color: #65686c; font-size: 14px; }
+  .intro {
+    background: #fff; border-radius: 20px; padding: 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    box-shadow: 0 5px 20px #1c273012;
+  }
+  .intro h1 { font-size: clamp(20px, 4vw, 27px); margin: 0 0 5px; }
+  .intro p { margin: 0; color: #70747a; font-size: 14px; }
+  .spark { font-size: 46px; background: #fff0e8; border-radius: 16px; padding: 8px 14px; }
+  h2 { font-size: 18px; margin: 26px 0 12px; }
+  .products { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .product {
+    border: 2px solid transparent; border-radius: 16px; background: #fff; padding: 14px;
+    text-align: right; cursor: pointer; transition: .18s ease; color: inherit;
+    box-shadow: 0 3px 14px #1c27300b;
+  }
+  .product:hover { transform: translateY(-2px); }
+  .product.selected { border-color: #f36b32; box-shadow: 0 0 0 3px #f36b3219; }
+  .product-art {
+    height: 105px; border-radius: 12px; background: #f4f5f6; display: grid;
+    place-items: center; font-size: 52px; margin-bottom: 10px;
+  }
+  .product strong { display: block; font-size: 15px; }
+  .product small { color: #777c82; font-size: 13px; }
+  .check { float: left; color: #f36b32; font-weight: bold; display: none; }
+  .selected .check { display: inline; }
+  .continue {
+    width: 100%; border: 0; border-radius: 13px; padding: 14px 18px; margin-top: 16px;
+    background: #f36b32; color: white; font-size: 16px; font-weight: bold; cursor: pointer;
+  }
+  .continue:disabled { background: #c9cacc; cursor: not-allowed; }
+  .flow { display: none; margin-top: 20px; }
+  .flow.show { display: block; animation: appear .25s ease; }
+  @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .selected-summary { background: #fff4ee; border: 1px solid #ffddcc; border-radius: 12px; padding: 11px 14px; font-size: 14px; margin-bottom: 14px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choice {
+    background: #fff; border: 1px solid #e7e8e9; border-radius: 16px; padding: 17px;
+    cursor: pointer; text-align: right; color: inherit;
+  }
+  .choice.active { border-color: #f36b32; }
+  .choice .icon { font-size: 25px; display: block; }
+  .choice strong { display: block; margin: 4px 0; }
+  .choice small { color: #74787d; }
+  .details { display: none; margin-top: 12px; }
+  .details.show { display: block; animation: appear .2s ease; }
+  .detail-card { background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 3px 14px #1c27300b; }
+  .detail-card p { color: #696e74; font-size: 14px; margin: 2px 0 14px; }
+  .action {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 0; border-radius: 11px; padding: 12px 16px; text-decoration: none;
+    background: #202124; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer;
+  }
+  .action.orange { background: #f36b32; }
+  .phone { width: 100%; border: 1px solid #d8dadd; background: #fff; border-radius: 10px; padding: 12px; font: inherit; direction: ltr; text-align: left; margin: 5px 0 10px; }
+  .notice { font-size: 12px; color: #888; margin-top: 9px; }
+  .success { display: none; margin-top: 10px; padding: 10px 12px; color: #256b42; background: #eaf7ef; border-radius: 10px; font-size: 14px; }
+  @media (max-width: 480px) {
+    .page { padding: 12px 12px 36px; }
+    .intro { padding: 17px; }
+    .product-art { height: 88px; }
+    .choices { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="brand">bu<span>di</span></div>
+    <div class="help">فروشگاه آنلاین</div>
+  </header>
+
+  <section class="intro">
+    <div>
+      <h1>محصولت رو انتخاب کن</h1>
+      <p>برای دیدن روش‌های خرید، یک محصول را انتخاب کن.</p>
+    </div>
+    <div class="spark" aria-hidden="true">✦</div>
+  </section>
+
+  <h2>محصولات پیشنهادی</h2>
+  <section class="products" aria-label="انتخاب محصول">
+    <button class="product selected" data-name="هدفون بی‌سیم" type="button">
+      <span class="check">✓</span><div class="product-art">🎧</div>
+      <strong>هدفون بی‌سیم</strong><small>صدای باکیفیت، طراحی سبک</small>
+    </button>
+    <button class="product" data-name="اسپیکر بلوتوثی" type="button">
+      <span class="check">✓</span><div class="product-art">🔊</div>
+      <strong>اسپیکر بلوتوثی</strong><small>همراه موسیقی در هرجا</small>
+    </button>
+    <button class="product" data-name="پاوربانک" type="button">
+      <span class="check">✓</span><div class="product-art">🔋</div>
+      <strong>پاوربانک</strong><small>شارژ مطمئن در طول روز</small>
+    </button>
+    <button class="product" data-name="شارژر بی‌سیم" type="button">
+      <span class="check">✓</span><div class="product-art">⚡</div>
+      <strong>شارژر بی‌سیم</strong><small>ساده و سریع</small>
+    </button>
+  </section>
+
+  <button class="continue" id="continueBtn" type="button">ادامه مسیر</button>
+
+  <section class="flow" id="flow">
+    <h2>روش خرید را انتخاب کن</h2>
+    <div class="selected-summary">محصول انتخاب‌شده: <strong id="summaryName">هدفون بی‌سیم</strong></div>
+
+    <div class="choices">
+      <button class="choice" id="physicalBtn" type="button">
+        <span class="icon">📍</span><strong>خرید حضوری</strong><small>مراجعه به یکی از فروشگاه‌ها</small>
+      </button>
+      <button class="choice" id="phoneBtn" type="button">
+        <span class="icon">☎️</span><strong>خرید تلفنی</strong><small>تماس بگیر یا شماره‌ات را ثبت کن</small>
+      </button>
+    </div>
+
+    <div class="details" id="physicalDetails">
+      <div class="detail-card">
+        <strong>خرید از فروشگاه</strong>
+        <p>برای مشاهده نشانی و مسیر دسترسی، لینک لوکیشن فروشگاه را باز کن.</p>
+        <a class="action" href="https://maps.google.com/?q= فروشگاه بادی" target="_blank" rel="noreferrer">مشاهده لوکیشن</a>
+        <div class="notice">لینک نمونه است؛ آدرس فروشگاه‌های واقعی را جایگزین کنید.</div>
+      </div>
+    </div>
+
+    <div class="details" id="phoneDetails">
+      <div class="detail-card">
+        <strong>خرید تلفنی</strong>
+        <p>برای راهنمایی و ثبت سفارش با فروشگاه تماس بگیر.</p>
+        <a class="action" href="tel:02100000000">تماس با فروشگاه · ۰۲۱-۰۰۰۰۰۰۰۰</a>
+        <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+        <strong>اطلاع از شرایط فروش</strong>
+        <p>شماره‌ات را وارد کن تا برای اطلاع از شرایط فروش با تو تماس بگیریم.</p>
+        <form id="phoneForm">
+          <input class="phone" id="phoneInput" type="tel" inputmode="numeric" placeholder="مثلاً 09123456789" required>
+          <button class="action orange" type="submit">ثبت شماره</button>
+        </form>
+        <div class="success" id="successMsg">شماره‌ات ثبت شد. به‌زودی با تو تماس می‌گیریم.</div>
+        <div class="notice">این نمونه نمایشی است و شماره‌ای به جایی ارسال نمی‌شود.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const products = [...document.querySelectorAll(".product")];
+  const flow = document.getElementById("flow");
+  const continueBtn = document.getElementById("continueBtn");
+  const summaryName = document.getElementById("summaryName");
+  const physicalBtn = document.getElementById("physicalBtn");
+  const phoneBtn = document.getElementById("phoneBtn");
+  const physicalDetails = document.getElementById("physicalDetails");
+  const phoneDetails = document.getElementById("phoneDetails");
+
+  products.forEach(product => product.addEventListener("click", () => {
+    products.forEach(item => item.classList.remove("selected"));
+    product.classList.add("selected");
+    summaryName.textContent = product.dataset.name;
+    flow.classList.remove("show");
+    continueBtn.textContent = "ادامه مسیر";
+    physicalDetails.classList.remove("show");
+    phoneDetails.classList.remove("show");
+    physicalBtn.classList.remove("active");
+    phoneBtn.classList.remove("active");
+  }));
+
+  continueBtn.addEventListener("click", () => {
+    flow.classList.add("show");
+    flow.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  physicalBtn.addEventListener("click", () => {
+    physicalBtn.classList.add("active");
+    phoneBtn.classList.remove("active");
+    physicalDetails.classList.add("show");
+    phoneDetails.classList.remove("show");
+  });
+
+  phoneBtn.addEventListener("click", () => {
+    phoneBtn.classList.add("active");
+    physicalBtn.classList.remove("active");
+    phoneDetails.classList.add("show");
+    physicalDetails.classList.remove("show");
+  });
+
+  document.getElementById("phoneForm").addEventListener("submit", event => {
+    event.preventDefault();
+    document.getElementById("successMsg").style.display = "block";
+  });
+</script>
+</body>
+</html>

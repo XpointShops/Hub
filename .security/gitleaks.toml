@@ -1,0 +1,12 @@
+title = "X.Point local secret scanning"
+
+[extend]
+useDefault = true
+
+# Generated output, private payloads and downloaded dependencies are not source.
+# Release bundles must also be checked separately before distribution.
+[[allowlists]]
+description = "Generated/private artifacts and dependencies only"
+paths = [
+  '''(^|[\\/])(\.git|\.artifacts|\.venv|node_modules|dist|__pycache__|\.pytest_cache|\.pytest-tmp|\.pytest-media-tmp|\.ruff_cache|backups|staging-artifacts)([\\/]|$)''',
+]

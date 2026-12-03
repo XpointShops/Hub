@@ -1,0 +1,21 @@
+rules:
+  - id: xpoint-php-eval
+    languages: [php]
+    severity: ERROR
+    message: Never evaluate dynamic PHP code.
+    pattern: eval(...)
+  - id: xpoint-php-unserialize
+    languages: [php]
+    severity: ERROR
+    message: Use bounded JSON, not PHP object deserialization.
+    pattern: unserialize(...)
+  - id: xpoint-php-shell
+    languages: [php]
+    severity: ERROR
+    message: No shell command execution in the shared-hosting application.
+    pattern-either:
+      - pattern: shell_exec(...)
+      - pattern: exec(...)
+      - pattern: system(...)
+      - pattern: passthru(...)
+      - pattern: popen(...)
