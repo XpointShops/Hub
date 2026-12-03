@@ -21,19 +21,30 @@ elseif(($argv[1] ?? '')==='ready') echo "Owned ephemeral MariaDB ready.\n";
 elseif(($argv[1] ?? '')==='limited-runtime') {
     // Synthetic local DB account only, on the newly owned portable test server.
     // No hosting account, GRANT option, DDL, DELETE, global or cross-schema access.
+    $stage='resolve-owned-test-peer';
     try {
+        // A loopback-published Docker DB sees its private bridge gateway, not 127.0.0.1.
+        // Grant this disposable user only to that exact observed private IPv4, never '%'.
+        $peer=(string)$db->query('SELECT HOST FROM information_schema.PROCESSLIST WHERE ID=CONNECTION_ID()')->fetchColumn();
+        $accountHost=preg_replace('/:[0-9]+$/D','',$peer);
+        if($accountHost==='localhost') $accountHost='127.0.0.1';
+        if(!filter_var($accountHost,FILTER_VALIDATE_IP,FILTER_FLAG_IPV4) || !preg_match('/\A(?:127\.0\.0\.1|10\.[0-9.]+|192\.168\.[0-9.]+|172\.(?:1[6-9]|2[0-9]|3[01])\.[0-9.]+)\z/D',$accountHost)) throw new RuntimeException('Non-private test peer refused');
+        $stage='create-scoped-test-user';
         $name='localrt_'.bin2hex(random_bytes(6)); $password=bin2hex(random_bytes(24));
-        $db->exec("CREATE USER '".$name."'@'127.0.0.1' IDENTIFIED BY '".$password."'");
-        foreach(RuntimePrivileges::WRITE_TABLES as $table) $db->exec("GRANT SELECT, INSERT, UPDATE ON `".$database."`.".$table." TO '".$name."'@'127.0.0.1'");
-        foreach(RuntimePrivileges::DELETE_TABLES as $table) $db->exec("GRANT DELETE ON `".$database."`.".$table." TO '".$name."'@'127.0.0.1'");
+        $db->exec("CREATE USER '".$name."'@'".$accountHost."' IDENTIFIED BY '".$password."'");
+        foreach(RuntimePrivileges::WRITE_TABLES as $table) $db->exec("GRANT SELECT, INSERT, UPDATE ON `".$database."`.".$table." TO '".$name."'@'".$accountHost."'");
+        foreach(RuntimePrivileges::DELETE_TABLES as $table) $db->exec("GRANT DELETE ON `".$database."`.".$table." TO '".$name."'@'".$accountHost."'");
         $db->exec('CREATE TABLE `'.$database.'`.xp_schema_migrations (id INT)');
-        foreach(RuntimePrivileges::READ_TABLES as $table) $db->exec("GRANT SELECT ON `".$database."`.".$table." TO '".$name."'@'127.0.0.1'");
+        foreach(RuntimePrivileges::READ_TABLES as $table) $db->exec("GRANT SELECT ON `".$database."`.".$table." TO '".$name."'@'".$accountHost."'");
+        $stage='connect-scoped-test-user';
         $limited=Database::connect(array_replace($config,['database'=>$database,'username'=>$name,'password'=>$password]));
+        $stage='deny-excess-test-privileges';
         $checks=0;
         foreach(['CREATE TABLE xp_forbidden (id INT)','ALTER TABLE xp_products ADD forbidden INT','DROP TABLE xp_products','DELETE FROM xp_products','SELECT User FROM mysql.user','CREATE DATABASE forbidden_schema','UPDATE xp_schema_migrations SET id=2','DELETE FROM xp_users','DELETE FROM xp_product_prices','DELETE FROM xp_contact_requests'] as $sql) {
             try { $limited->exec($sql); throw new RuntimeException('Excess runtime privilege accepted'); }
             catch(PDOException $error) { if(!in_array((int)($error->errorInfo[1] ?? 0),[1044,1142,1227],true)) throw $error; $checks++; }
         }
+        $stage='exercise-permitted-transactions';
         $payload=json_decode(file_get_contents(getenv('XPOINT_LOCAL_MYSQL_RACE_PAYLOAD')),true,8,JSON_THROW_ON_ERROR);
         $catalog=new CatalogService($limited,new AuthService($limited,$payload['secret']));
         $before=$catalog->getProduct($payload['token'],$payload['product_id']);
@@ -52,6 +63,6 @@ elseif(($argv[1] ?? '')==='limited-runtime') {
             foreach(RuntimePrivileges::DELETE_TABLES as $table) $limited->exec('DELETE FROM '.$table.' WHERE 1=0');
         } finally { $limited->rollBack(); }
         echo 'MYSQL LEAST PRIVILEGE: '.$checks.' excess operations denied; '.count(RuntimePrivileges::WRITE_TABLES).' table read/update privileges and '.count(RuntimePrivileges::DELETE_TABLES)." scoped relation/counter deletes passed; ordinary catalog/tag transaction audited.\n";
-    } catch(Throwable $error) { fwrite(STDERR,'Local least-privilege test failed: '.get_class($error)."\n"); exit(1); }
+    } catch(Throwable $error) { fwrite(STDERR,'Local least-privilege test failed: '.get_class($error).' ('.$stage.")\n"); exit(1); }
 }
 else exit(1);
