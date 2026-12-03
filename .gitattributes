@@ -1,0 +1,5 @@
+# Keep source checkouts reproducible across Windows development and Linux deployment.
+* text=auto eol=lf
+
+# This supplied map is byte-checksum locked, not a text-formatting input.
+backend-php/resources/branch-provinces.json -text
