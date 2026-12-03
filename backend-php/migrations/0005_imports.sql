@@ -18,7 +18,7 @@ CREATE TABLE xp_import_batches (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE xp_import_rows (
   batch_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  row_number INT NOT NULL CHECK (row_number>0),
+  `row_number` INT NOT NULL CHECK (`row_number`>0),
   sku VARCHAR(80) COLLATE utf8mb4_bin NULL,
   action VARCHAR(20) CHARACTER SET ascii NOT NULL CHECK (action IN ('add','update','unchanged','skipped','error')),
   raw_data JSON NOT NULL,
@@ -27,7 +27,7 @@ CREATE TABLE xp_import_rows (
   before_data JSON NULL,
   after_data JSON NULL,
   applied_at VARCHAR(32) CHARACTER SET ascii NULL,
-  PRIMARY KEY (batch_id,row_number),
+  PRIMARY KEY (batch_id,`row_number`),
   CONSTRAINT xp_import_row_batch_fk FOREIGN KEY (batch_id) REFERENCES xp_import_batches(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ALTER TABLE xp_products ADD CONSTRAINT xp_product_import_fk FOREIGN KEY (last_import_batch_id) REFERENCES xp_import_batches(id) ON DELETE RESTRICT;

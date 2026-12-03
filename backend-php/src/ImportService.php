@@ -43,7 +43,7 @@ final class ImportService
         if($write) { $this->authorize($token,['mode'=>$batch['mode']]+$batch['scope_json']); if($batch['created_by_id']!==$actor['user_id'] && !$actor['is_owner']) throw new ApiError(403,'فقط مدیرکل می‌تواند فایل شخص دیگری را اعمال یا برگشت دهد.'); }
         return [$batch,$actor];
     }
-    private function rows(string $id):array { $rows=$this->query('SELECT * FROM xp_import_rows WHERE batch_id=? ORDER BY row_number',[$id])->fetchAll(\PDO::FETCH_ASSOC); foreach($rows as &$row) { $row['row_number']=(int)$row['row_number']; foreach(['raw_data','normalized_data','errors','before_data','after_data'] as $field) $row[$field]=$row[$field]===null ? null : json_decode($row[$field],false,32,JSON_THROW_ON_ERROR); $row['normalized_data']=(array)$row['normalized_data']; $row['normalized_data']['changes']=(array)$row['normalized_data']['changes']; } unset($row); return $rows; }
+    private function rows(string $id):array { $rows=$this->query('SELECT * FROM xp_import_rows WHERE batch_id=? ORDER BY `row_number`',[$id])->fetchAll(\PDO::FETCH_ASSOC); foreach($rows as &$row) { $row['row_number']=(int)$row['row_number']; foreach(['raw_data','normalized_data','errors','before_data','after_data'] as $field) $row[$field]=$row[$field]===null ? null : json_decode($row[$field],false,32,JSON_THROW_ON_ERROR); $row['normalized_data']=(array)$row['normalized_data']; $row['normalized_data']['changes']=(array)$row['normalized_data']['changes']; } unset($row); return $rows; }
     public function inspect(string $token,string $bytes,string $filename,?string $sheet=null):array { $this->anyImport($token); return (new SpreadsheetReader())->inspect($bytes,$filename,$sheet); }
     public function stage(string $token,string $bytes,string $filename,array $options,?array $templateReference=null):array
     {
@@ -58,7 +58,7 @@ final class ImportService
             foreach($plan as $row) { $summary[$row['action']]++; $frozen[]=['sku'=>$row['sku'],'action'=>$row['action'],'normalized_data'=>['source_row'=>$row['source_row'],'changes'=>(object)$row['changes'],'warnings'=>$row['warnings'],'category_suggestions'=>$row['category_suggestions']],'before_data'=>$states[$row['sku'] ?? ''] ?? null,'errors'=>$row['errors'],'raw_data'=>$row['raw_data']]; }
             $summary['preview_digest']=CatalogInput::fingerprint(['scope'=>$scope,'rows'=>$frozen]); $id=AuthProtocol::uuid(); $safe=mb_substr(basename(str_replace('\\','/',$filename)),0,255); $now=$this->now();
             $this->query('INSERT INTO xp_import_batches (id,mode,status,original_filename,source_key,file_checksum,currency_unit,mapping_json,scope_json,summary_json,created_by_id,created_at) VALUES (?,?,\'previewed\',?,?,?,?,?,?,?,?,?)',[$id,$options['mode'],$safe,$source,$checksum,$options['currency'],CatalogInput::json($options['mapping']),CatalogInput::json($scope),CatalogInput::json($summary),$actor['user_id'],$now]);
-            foreach($frozen as $index=>$row) $this->query('INSERT INTO xp_import_rows (batch_id,row_number,sku,action,raw_data,normalized_data,errors,before_data) VALUES (?,?,?,?,?,?,?,?)',[$id,$index+1,$row['sku'],$row['action'],CatalogInput::json($row['raw_data']),CatalogInput::json($row['normalized_data']),CatalogInput::json($row['errors']),$row['before_data']===null ? null : CatalogInput::json($row['before_data'])]);
+            foreach($frozen as $index=>$row) $this->query('INSERT INTO xp_import_rows (batch_id,`row_number`,sku,action,raw_data,normalized_data,errors,before_data) VALUES (?,?,?,?,?,?,?,?)',[$id,$index+1,$row['sku'],$row['action'],CatalogInput::json($row['raw_data']),CatalogInput::json($row['normalized_data']),CatalogInput::json($row['errors']),$row['before_data']===null ? null : CatalogInput::json($row['before_data'])]);
             $this->audit($actor,'imports.previewed','import_batch',$id,null,$summary); return $id;
         },false);
         return $this->detail($token,$id);
@@ -71,7 +71,7 @@ final class ImportService
     public function detail(string $token,string $id,int $offset=0,int $limit=100):array
     {
         [$batch]=$this->readable($token,$id); CatalogInput::integer($offset,0,2147483647); CatalogInput::integer($limit,1,100);
-        $total=(int)$this->query('SELECT COUNT(*) FROM xp_import_rows WHERE batch_id=?',[$id])->fetchColumn(); $rows=$this->query('SELECT row_number,sku,action,normalized_data,errors,before_data,after_data,applied_at FROM xp_import_rows WHERE batch_id=? ORDER BY row_number LIMIT '.$limit.' OFFSET '.$offset,[$id])->fetchAll(\PDO::FETCH_ASSOC);
+        $total=(int)$this->query('SELECT COUNT(*) FROM xp_import_rows WHERE batch_id=?',[$id])->fetchColumn(); $rows=$this->query('SELECT `row_number`,sku,action,normalized_data,errors,before_data,after_data,applied_at FROM xp_import_rows WHERE batch_id=? ORDER BY `row_number` LIMIT '.$limit.' OFFSET '.$offset,[$id])->fetchAll(\PDO::FETCH_ASSOC);
         foreach($rows as &$row) { $row['row_number']=(int)$row['row_number']; foreach(['normalized_data','errors','before_data','after_data'] as $key) $row[$key]=$row[$key]===null ? null : json_decode($row[$key],false,32,JSON_THROW_ON_ERROR); } unset($row);
         return ['batch'=>$this->view($batch),'items'=>$rows,'total'=>$total,'offset'=>$offset,'limit'=>$limit,'can_apply'=>$batch['status']==='previewed' && ($batch['summary_json']['error'] ?? 1)===0];
     }
@@ -108,7 +108,7 @@ final class ImportService
                     if($exists!==false) $this->query('UPDATE xp_hq_inventory SET quantity=?,availability_status=?,import_batch_id=? WHERE product_id=?',[$quantity,$status,$id,$productId]); else $this->query('INSERT INTO xp_hq_inventory (product_id,quantity,availability_status,manual_override,import_batch_id) VALUES (?,?,?,0,?)',[$productId,$quantity,$status,$id]);
                     if(isset($changes['availability'])) $this->query('UPDATE xp_products SET availability_status=? WHERE id=?',[$status,$productId]);
                 }
-                $this->query('UPDATE xp_products SET updated_at=?,revision_no=revision_no+1,last_import_batch_id=? WHERE id=?',[$now,$id,$productId]); $after=$this->state($sku); $this->query('UPDATE xp_import_rows SET after_data=?,applied_at=? WHERE batch_id=? AND row_number=?',[CatalogInput::json($after),$now,$id,$row['row_number']]); $this->audit($actor,'imports.product_applied','product',$productId,$row['before_data'],$after);
+                $this->query('UPDATE xp_products SET updated_at=?,revision_no=revision_no+1,last_import_batch_id=? WHERE id=?',[$now,$id,$productId]); $after=$this->state($sku); $this->query('UPDATE xp_import_rows SET after_data=?,applied_at=? WHERE batch_id=? AND `row_number`=?',[CatalogInput::json($after),$now,$id,$row['row_number']]); $this->audit($actor,'imports.product_applied','product',$productId,$row['before_data'],$after);
             }
             $this->query('UPDATE xp_import_batches SET status=\'applied\',applied_at=? WHERE id=?',[$now,$id]); $this->audit($actor,'imports.applied','import_batch',$id,null,$batch['summary_json']); return $this->view($this->batch($id));
         });

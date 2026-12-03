@@ -10,7 +10,7 @@ $importStart=$passed;
 if($engine==='mysql') foreach(explode(';',file_get_contents(dirname(__DIR__).'/migrations/0005_imports.sql')) as $statement) { if(trim($statement)!=='') $pdo->exec($statement); }
 else {
     $pdo->exec('CREATE TABLE xp_import_batches (id TEXT PRIMARY KEY,mode TEXT NOT NULL,status TEXT NOT NULL,original_filename TEXT NOT NULL,source_key TEXT NOT NULL,file_checksum TEXT NOT NULL,currency_unit TEXT,mapping_json TEXT NOT NULL,scope_json TEXT NOT NULL,summary_json TEXT NOT NULL,created_by_id TEXT NOT NULL REFERENCES xp_users(id),created_at TEXT NOT NULL,applied_at TEXT,rolled_back_at TEXT)');
-    $pdo->exec('CREATE TABLE xp_import_rows (batch_id TEXT NOT NULL REFERENCES xp_import_batches(id),row_number INTEGER NOT NULL,sku TEXT,action TEXT NOT NULL,raw_data TEXT NOT NULL,normalized_data TEXT NOT NULL,errors TEXT NOT NULL,before_data TEXT,after_data TEXT,applied_at TEXT,PRIMARY KEY(batch_id,row_number))');
+    $pdo->exec('CREATE TABLE xp_import_rows (batch_id TEXT NOT NULL REFERENCES xp_import_batches(id),`row_number` INTEGER NOT NULL,sku TEXT,action TEXT NOT NULL,raw_data TEXT NOT NULL,normalized_data TEXT NOT NULL,errors TEXT NOT NULL,before_data TEXT,after_data TEXT,applied_at TEXT,PRIMARY KEY(batch_id,`row_number`))');
     $pdo->exec('ALTER TABLE xp_product_prices ADD import_batch_id TEXT REFERENCES xp_import_batches(id)'); $pdo->exec('ALTER TABLE xp_hq_inventory ADD import_batch_id TEXT REFERENCES xp_import_batches(id)');
 }
 $imports=new ImportService($pdo,$auth,$catalog,$store,static fn():DateTimeImmutable=>$time);
