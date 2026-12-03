@@ -1,0 +1,53 @@
+name: Publish Hub Pages preview
+on:
+  push:
+    branches: [codex/hub-php-foundation]
+    paths: [.github/workflows/hub-pages-preview.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hub-pages
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/codex/hub-php-foundation'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Build public assets and label the preview
+        run: |
+          node catalog-v2/build.mjs --api-base=https://xpointshops.iddns.ir/api/v1 --public-base=/Hub/
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path('catalog-v2/dist')
+          assert (root / 'index.html').is_file()
+          for html in root.rglob('*.html'):
+              content = html.read_text(encoding='utf-8')
+              content, heads = re.subn(r'<head(?:\s[^>]*)?>', lambda m: m[0] + '<meta name="robots" content="noindex,nofollow">', content, count=1, flags=re.I)
+              content, bodies = re.subn(r'<body(?:\s[^>]*)?>', lambda m: m[0] + '<aside dir="rtl" role="status" style="position:sticky;top:0;z-index:10000;background:#342011;color:#fff4e8;padding:.75em 1em;text-align:center;font-family:sans-serif">نسخهٔ پیش‌نمایش ایکس‌پوینت. محصولات، قیمت‌ها و اطلاعات شعب هنوز در این نسخه منتشر نشده‌اند.</aside>', content, count=1, flags=re.I)
+              assert heads == bodies == 1, html
+              html.write_text(content, encoding='utf-8')
+          PY
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: catalog-v2/dist
+  deploy:
+    needs: preview
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish preview
+        id: deployment
+        uses: actions/deploy-pages@v4
